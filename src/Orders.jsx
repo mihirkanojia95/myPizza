@@ -83,10 +83,8 @@ export function Checkout() {
     setBusy(true);
     try {
       const order = await createOrder({
-        ...data,
-        cart,
+        cart: cart.map(({ pizzaId, quantity }) => ({ pizzaId, quantity })),
         priority,
-        position: user.position,
       });
       record(order);
       dispatch(clearCart());
@@ -229,6 +227,7 @@ export function Order() {
     [err, setErr] = useState('');
   useEffect(() => {
     let active = true;
+    setOffline(false);
     getOrder(orderId)
       .then((data) => {
         if (active) {
@@ -255,21 +254,21 @@ export function Order() {
   return (
     <Panel title={'Order #' + o.id}>
       <p>
-        {offline
-          ? 'Saved copy · Demo server unavailable or restarted'
-          : 'Demo order received'}{' '}
-        · {o.priority ? 'Priority' : 'Standard'} delivery
+        {offline ? 'Saved on this browser' : 'Demo order received'} ·{' '}
+        {o.priority ? 'Priority' : 'Standard'} delivery
       </p>
       <Lines items={o.cart} />
       <p>Pay on delivery · {total(o)}</p>
       <div className="row">
         <Reorder order={o} />
-        {!offline && !o.priority && (
+        {!o.priority && (
           <button
             className="btn"
             onClick={async () => {
               try {
-                const next = await updateOrder(o.id);
+                const next = offline
+                  ? { ...o, priority: true }
+                  : await updateOrder(o.id);
                 record(next);
                 set(next);
               } catch {

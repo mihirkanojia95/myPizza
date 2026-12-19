@@ -1,0 +1,38 @@
+export const menu = [
+  [
+    'Basil Margherita',
+    'San Marzano tomato, fresh mozzarella, basil',
+    299,
+    true,
+  ],
+  ['Delhi Tikka', 'Tandoori paneer, capsicum, onion, coriander', 429, true],
+  [
+    'Hot Honey Pepperoni',
+    'Pork pepperoni, chilli honey, mozzarella',
+    499,
+    false,
+  ],
+  ['Garlic Mushroom', 'Roasted garlic, mushrooms, thyme, cream', 389, true],
+  ['Smoky BBQ Chicken', 'Barbecue chicken, red onion, mozzarella', 469, false],
+  ['Corn & Fire', 'Sweet corn, jalapeños, red peppers, cheddar', 349, true],
+  ['Spinach Ricotta', 'Baby spinach, ricotta, garlic, mozzarella', 369, true],
+  [
+    'Chicken Tikka Masala',
+    'Tandoori chicken, masala sauce, coriander',
+    459,
+    false,
+  ],
+  ['Aegean Olive', 'Black olives, red peppers, feta', 399, true],
+  ['Pesto Pomodoro', 'Basil pesto, cherry tomatoes, mozzarella', 389, true],
+  ['Hawaiian Sunset', 'Pork ham, pineapple, mozzarella', 469, false],
+  ['Four Cheese', 'Mozzarella, cheddar, gouda, parmesan', 419, true],
+  ['Old Delhi Keema', 'Spiced minced lamb, red onion, fresh herbs', 529, false],
+  ['Garden Crunch', 'Broccoli, sweet corn, bell peppers', 349, true],
+  ['Buffalo Ranch', 'Buffalo chicken, ranch drizzle, mozzarella', 479, false],
+].map(([name, ingredients, unitPrice, veg], i) => ({
+  name,
+  ingredients,
+  unitPrice,
+  veg,
+  pizzaId: i + 1,
+}));

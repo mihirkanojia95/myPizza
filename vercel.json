@@ -1,0 +1,9 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/menu", "destination": "/index.html" },
+    { "source": "/cart", "destination": "/index.html" },
+    { "source": "/orders", "destination": "/index.html" },
+    { "source": "/order/:id", "destination": "/index.html" }
+  ]
+}

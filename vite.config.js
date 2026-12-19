@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { install } from './server';
+import restaurant from './api/restaurant.js';
+function install(server) {
+  server.middlewares.use('/api/restaurant', restaurant);
+}
 export default defineConfig({
   plugins: [
     react(),
