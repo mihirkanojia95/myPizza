@@ -1,22 +1,30 @@
-# myPizza
+myPizza
+myPizza is a pizza ordering demo with a Delhi-inspired menu. Search for a topping, build a cart and place a test order without signing up. The menu has 15 pizzas, from Basil Margherita to Old Delhi Keema. Prices are in rupees.
 
-## Run locally
-Use Node.js 22 with npm. Open this folder in a terminal.
+Try a round trip
+Search for paneer and add Delhi Tikka to the cart. At checkout, use sample details and any ten-digit test number. Switch on priority delivery and the total goes from ₹429 to ₹514.80.
 
-    npm ci
-    npm run dev
+After checkout, open Orders and choose Reorder. If you already have something in the cart, the app keeps it and adds the previous order to it.
 
-Open the URL printed by Vite. Use sample checkout details and any ten-digit test number. For the built app run npm run build followed by npm run preview.
+This is a demo. No payment is collected and no pizza gets delivered.
+A few decisions behind the UI
+- The cart stays in reach. On a phone, the menu takes several screens to scroll through. The header stays visible so you can check the count or open the cart from the last pizza.
+- Search works across the full menu. All 15 descriptions load together. The photos are separate WebP files, so the browser can wait to download the ones further down the page. An Intersection Observer starts fetching them about 240 pixels before they come into view.
+- Favourites survive a refresh. The browser saves the cart, favourites and last 25 order summaries in local storage. Clearing site data removes them.
+Run locally
+Use Node.js 22 and npm. From the project root, run
+npm ci
+npm run dev
+Open the address printed by Vite. To check the production build locally, run
+npm run build
+npm run preview
+How it fits together
+React Router handles the menu, cart, checkout and order pages. Redux Toolkit keeps the cart count in the header in sync with the quantities on each card. The layout and transitions use CSS.
 
-## Project map
-- server.js contains the menu, INR prices and local demo endpoints. vite.config.js registers them in development and preview. Static hosting of dist alone will not run the API.
-- src/Menu.jsx handles browsing, filters, favourites and quantity controls.
-- src/Orders.jsx handles checkout, lookup, priority and reorder. Reordering adds to the current cart up to 99 of each item.
-- src/index.css controls colours, fonts and layout. Each pizza has a separate WebP in public/pizzas. Menu.jsx uses IntersectionObserver to load photos within 240px of the viewport. All 15 menu records load together for instant filtering. To verify, disable cache in DevTools Network, filter by Img, reload and scroll.
-- Redux Toolkit manages cart and location state. Browser storage keeps the cart, favourites and last 25 order summaries. Clear site data to reset them.
+[The restaurant API](api/restaurant.js) holds the menu and calculates the subtotal from pizza IDs and quantities. Vite runs the same handler locally that Vercel runs as a function. [The routing rules](vercel.json) let you refresh a page such as /orders directly.
 
-## Demo limits
-No payments or deliveries. The API discards contact details and coordinates. Optional location lookup shares coordinates with BigDataCloud. Order IDs are available on the local server until restart. Saved orders remain available for reordering on this browser. Delivery times are illustrative. This local project has no authentication or production database.
+The API keeps recent orders in memory. A different server instance may have no record of an order ID. In that case the app checks this browser’s saved history. A shared database would be the next step for reliable lookup across devices.
 
-### Photo transitions
-The menu prefetches photos within 240px. Deferred photos fade in once loaded and 15% visible. The first result and banner render immediately. Reduced motion skips the transition.
+The checkout form validates your details in the browser. Only the cart and priority choice go to the order API. The optional location button sends coordinates to BigDataCloud to suggest an address.
+Deploy on Vercel
+Import the repository with the Vite preset and keep the project root at the folder containing package.json. The demo requires no environment variables. Include the api folder when deploying so checkout works.
