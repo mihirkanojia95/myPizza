@@ -1,5 +1,4 @@
 # myPizza
-A Delhi-themed React practice project adapted from Jonas Schmedtmann's Fast React Pizza, section 16 of https://github.com/jonasschmedtmann/ultimate-react-course. The redesign includes generated food imagery, custom CSS, a 15-item menu, filters, favourites and reorder history.
 
 ## Run locally
 Use Node.js 22 with npm. Open this folder in a terminal.
