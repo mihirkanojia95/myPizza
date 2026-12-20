@@ -1,3 +1,4 @@
+import { makeLine, sizes, extras } from '../pizza.js';
 import { randomUUID } from 'node:crypto';
 import { menu } from '../menu.js';
 // Keep a bounded cache for demo lookups. A cold start can clear it.
@@ -19,25 +20,24 @@ export default async function restaurant(req, res) {
         let raw = '';
         for await (const chunk of req) {
           raw += chunk;
-          if (raw.length > 16000) return send(413, {});
+          if (raw.length > 128000) return send(413, {});
         }
         body = raw;
       }
       const { cart, priority } =
         typeof body === 'string' ? JSON.parse(body) : body;
-      if (!Array.isArray(cart) || !cart.length || cart.length > menu.length)
+      if (
+        !Array.isArray(cart) ||
+        !cart.length ||
+        cart.length >
+          menu.length *
+            Object.keys(sizes).length *
+            2 ** Object.keys(extras).length
+      )
         throw Error();
-      const items = cart.map(({ pizzaId, quantity }) => {
-        const item = menu.find((p) => p.pizzaId === pizzaId);
-        if (
-          !item ||
-          !Number.isInteger(quantity) ||
-          quantity < 1 ||
-          quantity > 99
-        )
-          throw Error();
-        return { ...item, quantity, totalPrice: quantity * item.unitPrice };
-      });
+      const items = cart.map(makeLine);
+      if (new Set(items.map((item) => item.lineId)).size !== items.length)
+        throw Error();
       const id = randomUUID().slice(0, 12).replace('-', '').toUpperCase();
       const order = {
         id,

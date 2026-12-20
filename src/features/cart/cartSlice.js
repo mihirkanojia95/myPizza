@@ -1,56 +1,45 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { makeLine } from '../../../pizza.js';
 
-const initialState = {
-  cart: [],
-};
-
+function setQuantity(line, quantity) {
+  line.quantity = Math.min(99, quantity);
+  line.totalPrice = line.quantity * line.unitPrice;
+}
 const cartSlice = createSlice({
   name: 'cart',
-  initialState,
+  initialState: { cart: [] },
   reducers: {
-    addItem(state, action) {
-      state.cart.push(action.payload);
+    addItem(state, { payload }) {
+      const line = makeLine(payload);
+      const match = state.cart.find((item) => item.lineId === line.lineId);
+      if (match) setQuantity(match, match.quantity + line.quantity);
+      else state.cart.push(line);
     },
-    deleteItem(state, action) {
-      state.cart = state.cart.filter((item) => item.pizzaId !== action.payload);
+    increaseItemQuantity(state, { payload }) {
+      const item = state.cart.find((item) => item.lineId === payload);
+      if (item) setQuantity(item, item.quantity + 1);
     },
-    increaseItemQuantity(state, action) {
-      const item = state.cart.find((item) => item.pizzaId === action.payload);
-
-      item.quantity++;
-      item.totalPrice = item.quantity * item.unitPrice;
-    },
-    decreaseItemQuantity(state, action) {
-      const item = state.cart.find((item) => item.pizzaId === action.payload);
-
-      item.quantity--;
-      item.totalPrice = item.quantity * item.unitPrice;
-
-      if (item.quantity === 0) cartSlice.caseReducers.deleteItem(state, action);
+    decreaseItemQuantity(state, { payload }) {
+      const item = state.cart.find((item) => item.lineId === payload);
+      if (!item) return;
+      if (item.quantity === 1)
+        state.cart = state.cart.filter((line) => line.lineId !== payload);
+      else setQuantity(item, item.quantity - 1);
     },
     clearCart(state) {
       state.cart = [];
     },
   },
 });
-
 export const {
   addItem,
-  deleteItem,
   increaseItemQuantity,
   decreaseItemQuantity,
   clearCart,
 } = cartSlice.actions;
-
 export default cartSlice.reducer;
-
 export const getCart = (state) => state.cart.cart;
-
 export const getTotalCartQuantity = (state) =>
-  state.cart.cart.reduce((sum, item) => sum + item.quantity, 0);
-
+  getCart(state).reduce((n, item) => n + item.quantity, 0);
 export const getTotalCartPrice = (state) =>
-  state.cart.cart.reduce((sum, item) => sum + item.totalPrice, 0);
-
-export const getCurrentQuantityById = (id) => (state) =>
-  state.cart.cart.find((item) => item.pizzaId === id)?.quantity ?? 0;
+  getCart(state).reduce((n, item) => n + item.totalPrice, 0);

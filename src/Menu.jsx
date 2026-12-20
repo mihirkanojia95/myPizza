@@ -1,12 +1,12 @@
+import Customize from './Customize';
+import { describe } from '../pizza.js';
 import { useState, useEffect, useRef } from 'react';
 import { Heart, Search, Plus, Minus, Clock3 } from 'lucide-react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { getMenu } from './services/apiRestaurant';
 import {
-  addItem,
   increaseItemQuantity,
   decreaseItemQuantity,
-  getCurrentQuantityById,
 } from './features/cart/cartSlice';
 import { read, save } from './storage';
 // Fetch a little early, but start the visual transition only on screen.
@@ -68,13 +68,13 @@ export function Photo({ id, defer = false }) {
   );
 }
 export function Quantity({ item }) {
-  const dispatch = useDispatch(),
-    id = item.pizzaId;
-  const qty = useSelector(getCurrentQuantityById(id));
-  return qty ? (
+  const dispatch = useDispatch();
+  const { lineId: id, quantity: qty } = item;
+  const label = item.name + ' ' + describe(item);
+  return (
     <div className="qty">
       <button
-        aria-label={'Remove one ' + item.name}
+        aria-label={'Remove one ' + label}
         onClick={() => dispatch(decreaseItemQuantity(id))}
       >
         <Minus size={16} />
@@ -82,25 +82,16 @@ export function Quantity({ item }) {
       {qty}
       <button
         disabled={qty >= 99}
-        aria-label={'Add another ' + item.name}
+        aria-label={'Add another ' + label}
         onClick={() => dispatch(increaseItemQuantity(id))}
       >
         <Plus size={16} />
       </button>
     </div>
-  ) : (
-    <button
-      className="add"
-      aria-label={'Add ' + item.name}
-      onClick={() =>
-        dispatch(addItem({ ...item, quantity: 1, totalPrice: item.unitPrice }))
-      }
-    >
-      Add <Plus size={17} />
-    </button>
   );
 }
 export default function Menu() {
+  const [selected, setSelected] = useState(null);
   const [items, setItems] = useState(null),
     [query, setQuery] = useState(''),
     [filter, setFilter] = useState('All'),
@@ -216,12 +207,22 @@ export default function Menu() {
                 <p>{p.ingredients}</p>
                 <div className="row">
                   <strong>₹{p.unitPrice}</strong>
-                  <Quantity item={p} />
+                  <button
+                    className="add customize"
+                    aria-label={'Add to cart, ' + p.name}
+                    aria-haspopup="dialog"
+                    onClick={() => setSelected(p)}
+                  >
+                    Add to
+                  </button>
                 </div>
               </div>
             </article>
           ))}
         </div>
+      )}
+      {selected && (
+        <Customize pizza={selected} onClose={() => setSelected(null)} />
       )}
     </>
   );

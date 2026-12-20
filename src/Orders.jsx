@@ -1,3 +1,4 @@
+import { describe } from '../pizza.js';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -6,7 +7,6 @@ import {
   getTotalCartPrice,
   clearCart,
   addItem,
-  increaseItemQuantity,
 } from './features/cart/cartSlice';
 import { fetchAddress } from './features/user/userSlice';
 import { Photo, Quantity } from './Menu';
@@ -31,11 +31,12 @@ function record(order) {
 }
 function Lines({ items, edit = false }) {
   return items.map((p) => (
-    <div className="line" key={p.pizzaId}>
+    <div className="line" key={p.lineId ?? p.pizzaId}>
       <Photo id={p.pizzaId} />
       <span>
         {p.name}
         {!edit && ' × ' + p.quantity}
+        <small className="details">{describe(p)}</small>
       </span>
       {edit && <Quantity item={p} />}₹{p.totalPrice}
     </div>
@@ -83,7 +84,12 @@ export function Checkout() {
     setBusy(true);
     try {
       const order = await createOrder({
-        cart: cart.map(({ pizzaId, quantity }) => ({ pizzaId, quantity })),
+        cart: cart.map(({ pizzaId, quantity, size, toppings }) => ({
+          pizzaId,
+          quantity,
+          size,
+          toppings,
+        })),
         priority,
       });
       record(order);
@@ -160,16 +166,9 @@ export function Checkout() {
 }
 function Reorder({ order }) {
   const dispatch = useDispatch(),
-    navigate = useNavigate(),
-    cart = useSelector(getCart);
+    navigate = useNavigate();
   function repeat() {
-    for (const p of order.cart) {
-      const current = cart.find((i) => i.pizzaId === p.pizzaId);
-      if (!current) dispatch(addItem(p));
-      else
-        for (let i = 0; i < Math.min(p.quantity, 99 - current.quantity); i++)
-          dispatch(increaseItemQuantity(p.pizzaId));
-    }
+    for (const p of order.cart) dispatch(addItem(p));
     navigate('/cart');
   }
   return (
